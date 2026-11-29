@@ -168,3 +168,8 @@ Friend portraits are pre-rendered SVGs in `img/portraits/<friend>-L<0-6>[-fire].
 designer's `gen-prod.js`, which is not in the repo). `avatar()` in app.js picks the right file from the friend's
 level and whether they are the on-fire leader. Changing `characters` colors in data.json no longer changes a look;
 a new look needs the portrait set regenerated.
+
+### Motion (tabs, swipe, scoreboard flip)
+`setupTabs()` in app.js: sliding orange tab highlight, zoom page change (~0.5s), cards cascade in, and swipe
+left/right on phones (ignored when the swipe starts inside a sideways-scrolling table). `flipBoard()` flips the
+scoreboard like a departures board on load. All motion is skipped when the device has reduced motion turned on.

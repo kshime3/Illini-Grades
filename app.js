@@ -53,6 +53,7 @@
         <div class="sb-sub">${lb.gamesPlayed ? leaders[0].total + (leaders[0].total === 1 ? " pt" : " pts") : "tip-off soon"}</div></div>
       <div class="sb-cell"><div class="sb-label">Next</div><div class="sb-val">${next ? esc(next.opponent.replace(/^(at|neutral) /, "")) : "🏁"}</div>
         <div class="sb-sub">${next ? siteIcon(next.site) + " " + fmtDate(next.date) + (next.time ? " · " + esc(next.time) : "") : "season over"}</div></div>`;
+    flipBoard();
   }
 
   function renderStandings(data, lb, av) {
@@ -222,23 +223,192 @@
     $("#tab-questions").innerHTML = `<h2>Season Questions <small>word-for-word, typos and all</small></h2>${ilCard}${cards}`;
   }
 
+  // ---------- motion helpers ----------
+  const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // Scoreboard: split-flap ("departures board") flip whenever a value changes (and on first load).
+  const lastBoard = {};
+  function flipBoard() {
+    document.querySelectorAll("#scoreboard .sb-val").forEach((el, ci) => {
+      const txt = el.textContent;
+      const prev = lastBoard[ci];
+      lastBoard[ci] = txt;
+      if (prev === txt || reduceMotion()) return;
+      flipValue(el, txt, ci * 160);
+    });
+  }
+  function flipValue(el, txt, delay) {
+    const UP = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", LO = "abcdefghijklmnopqrstuvwxyz", DIG = "0123456789";
+    const rnd = (ch) => { const set = /[0-9]/.test(ch) ? DIG : /[a-z]/.test(ch) ? LO : /[A-Z]/.test(ch) ? UP : null; return set ? set[Math.floor(Math.random() * set.length)] : ch; };
+    el.textContent = "";
+    const spans = Array.from(txt).map((ch) => { const s = document.createElement("span"); s.className = "flap"; s.textContent = ch; el.appendChild(s); return s; });
+    spans.forEach((s) => { s.style.width = s.getBoundingClientRect().width + "px"; });
+    el.classList.add("flipping");
+    let pending = 0;
+    const done = () => { if (--pending <= 0 && el.isConnected && el.classList.contains("flipping")) { el.classList.remove("flipping"); el.textContent = txt; } };
+    spans.forEach((s, i) => {
+      const fin = s.textContent;
+      if (!/[A-Za-z0-9]/.test(fin)) return;
+      pending++;
+      const steps = Math.min(7 + i * 2, 18);
+      let k = 0;
+      s.textContent = rnd(fin);
+      const tick = () => {
+        k++;
+        s.classList.remove("tick"); void s.offsetWidth; s.classList.add("tick");
+        s.textContent = k >= steps ? fin : rnd(fin);
+        if (k < steps) setTimeout(tick, 70); else done();
+      };
+      setTimeout(tick, delay + 120 + i * 40);
+    });
+    if (!pending) { el.classList.remove("flipping"); el.textContent = txt; }
+  }
+
   // ---------- tabs ----------
   function setupTabs() {
-    const buttons = document.querySelectorAll("#tabs button");
+    const nav = document.getElementById("tabs");
+    const main = document.querySelector("main");
+    const buttons = Array.from(nav.querySelectorAll("button"));
+    const order = buttons.map((b) => b.dataset.tab);
+    const panels = Array.from(document.querySelectorAll(".panel"));
     const valid = (id) => !!document.getElementById("tab-" + id);
-    const show = (id) => {
-      if (!valid(id)) id = "standings";
-      buttons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === id)));
-      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.dataset.tab === id));
-      try { localStorage.setItem("illini-tab", id); } catch (e) { /* ignore */ }
+    const OUT_MS = 210, IN_MS = 320; // ~0.5 s page change in total
+    let current = null, running = [];
+
+    // sliding orange highlight
+    const ink = document.createElement("span");
+    ink.className = "tab-ink";
+    ink.setAttribute("aria-hidden", "true");
+    nav.prepend(ink);
+    nav.classList.add("has-ink");
+    const moveInk = (instant) => {
+      const btn = buttons.find((b) => b.dataset.tab === current);
+      if (!btn) return;
+      if (instant) ink.style.transition = "none";
+      ink.style.transform = `translate(${btn.offsetLeft}px, ${btn.offsetTop}px)`;
+      ink.style.width = btn.offsetWidth + "px";
+      ink.style.height = btn.offsetHeight + "px";
+      if (instant) { void ink.offsetWidth; ink.style.transition = ""; }
+      if (nav.scrollWidth > nav.clientWidth) {
+        const left = btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2;
+        nav.scrollTo({ left, behavior: instant || reduceMotion() ? "auto" : "smooth" });
+      }
     };
-    buttons.forEach((b) => b.addEventListener("click", () => {
-      show(b.dataset.tab);
-      history.replaceState(null, "", "#" + b.dataset.tab);
-      const nav = document.getElementById("tabs");
-      if (window.scrollY > nav.offsetTop) window.scrollTo({ top: nav.offsetTop });
-    }));
+    window.addEventListener("resize", () => moveInk(true));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveInk(true));
+
+    const stopRunning = () => { running.forEach((a) => a.cancel()); running = []; };
+    const originFor = (el) => { const r = el.getBoundingClientRect(); return `${r.width / 2}px ${Math.max(0, window.innerHeight / 2 - r.top)}px`; };
+    const cascade = (panel) => {
+      Array.from(panel.children).slice(0, 12).forEach((el, i) => {
+        running.push(el.animate(
+          [{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }],
+          { duration: 420, delay: 90 + i * 70, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
+      });
+    };
+
+    // show a tab. opts.animate=false → instant; opts.from = starting transform of the outgoing panel (after a drag)
+    const show = (id, opts = {}) => {
+      if (!valid(id)) id = "standings";
+      const animate = opts.animate !== false && !reduceMotion() && !!main.animate;
+      buttons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === id)));
+      try { localStorage.setItem("illini-tab", id); } catch (e) { /* ignore */ }
+      const next = document.getElementById("tab-" + id);
+      const prev = panels.find((p) => p.classList.contains("active"));
+      const first = current === null;
+      current = id;
+      moveInk(first || !animate);
+      stopRunning();
+      if (prev === next) {
+        if (opts.from) next.style.transform = next.style.opacity = "";
+        if (first && animate) cascade(next);
+        return;
+      }
+      const swap = () => {
+        panels.forEach((p) => { p.classList.toggle("active", p === next); p.style.transform = p.style.opacity = ""; });
+      };
+      if (!animate || !prev) { swap(); if (animate) cascade(next); return; }
+      prev.style.transformOrigin = originFor(prev);
+      const out = prev.animate(
+        [{ opacity: opts.fromOpacity == null ? 1 : opts.fromOpacity, transform: opts.from || "none" }, { opacity: 0, transform: "scale(.88)" }],
+        { duration: OUT_MS, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
+      running.push(out);
+      out.onfinish = () => {
+        swap();
+        out.cancel();
+        const nav = document.getElementById("tabs");
+        if (window.scrollY > nav.offsetTop) window.scrollTo({ top: nav.offsetTop });
+        next.style.transformOrigin = originFor(next);
+        running.push(next.animate(
+          [{ opacity: 0, transform: "scale(1.1)" }, { opacity: 1, transform: "none" }],
+          { duration: IN_MS, easing: "cubic-bezier(.2,.8,.2,1)" }));
+        cascade(next);
+      };
+    };
+    const go = (id, opts) => {
+      if (id === current && !opts) return;
+      show(id, opts);
+      history.replaceState(null, "", "#" + id);
+      if (reduceMotion() || !main.animate) { if (window.scrollY > nav.offsetTop) window.scrollTo({ top: nav.offsetTop }); }
+    };
+    buttons.forEach((b) => b.addEventListener("click", () => go(b.dataset.tab)));
     window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+    // phone swipe on the content area (same order as the tab bar)
+    const hScroller = (el) => {
+      for (; el && el !== main && el !== document.body; el = el.parentElement) {
+        const ox = getComputedStyle(el).overflowX;
+        if ((ox === "auto" || ox === "scroll") && el.scrollWidth > el.clientWidth + 1) return el;
+      }
+      return null;
+    };
+    let t0 = null;
+    const resetDrag = (p) => { if (p) { p.style.transform = ""; p.style.opacity = ""; } };
+    main.addEventListener("touchstart", (e) => {
+      t0 = null;
+      if (e.touches.length !== 1) return;
+      if (hScroller(e.target) || e.target.closest("input, textarea, select")) return; // let tables scroll sideways
+      const t = e.touches[0];
+      t0 = { x: t.clientX, y: t.clientY, time: Date.now(), lock: null, dx: 0 };
+    }, { passive: true });
+    main.addEventListener("touchmove", (e) => {
+      if (!t0) return;
+      if (e.touches.length !== 1) { resetDrag(main.querySelector(".panel.active")); t0 = null; return; }
+      const t = e.touches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+      if (!t0.lock) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        t0.lock = Math.abs(dx) > Math.abs(dy) * 1.3 ? "h" : "v"; // vertical → normal page scroll
+      }
+      if (t0.lock !== "h") return;
+      e.preventDefault();
+      t0.dx = dx;
+      if (reduceMotion()) return;
+      const i = order.indexOf(current), edge = (dx > 0 && i === 0) || (dx < 0 && i === order.length - 1);
+      const p = main.querySelector(".panel.active");
+      const shift = dx * (edge ? 0.12 : 0.35);
+      p.style.transformOrigin = originFor(p);
+      p.style.transform = `translateX(${shift}px) scale(${1 - Math.min(Math.abs(dx), 300) / 3000})`;
+      p.style.opacity = String(1 - Math.min(Math.abs(dx), 300) / 900);
+    }, { passive: false });
+    const endSwipe = (cancelled) => {
+      if (!t0) return;
+      const s = t0; t0 = null;
+      if (s.lock !== "h") return;
+      const p = main.querySelector(".panel.active");
+      const dt = Math.max(1, Date.now() - s.time), i = order.indexOf(current);
+      const fast = Math.abs(s.dx) > 30 && Math.abs(s.dx) / dt > 0.45;
+      const target = cancelled ? -1 : s.dx < 0 ? i + 1 : i - 1;
+      if ((Math.abs(s.dx) > 70 || fast) && target >= 0 && target < order.length) {
+        go(order[target], { from: p.style.transform || "none", fromOpacity: parseFloat(p.style.opacity || "1") });
+      } else if (p.style.transform) {
+        const from = p.style.transform, op = p.style.opacity || "1";
+        resetDrag(p);
+        if (!reduceMotion()) running.push(p.animate([{ transform: from, opacity: op }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" }));
+      }
+    };
+    main.addEventListener("touchend", () => endSwipe(false));
+    main.addEventListener("touchcancel", () => endSwipe(true));
+
     let start = location.hash.slice(1);
     if (!valid(start)) { try { start = localStorage.getItem("illini-tab"); } catch (e) { start = null; } }
     show(start);
