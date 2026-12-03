@@ -129,7 +129,9 @@ ignored for math but displayed. DNP / blank / joke text don't count toward avera
 
 The live site is GitHub Pages, served from the **`main` branch, root folder** of
 `kshime3/Illini-Grades` (public repo; owner approved). Live URL:
-https://kshime3.github.io/Illini-Grades/
+https://illinigrades.top/ (custom domain, bought at Porkbun; the repo's `CNAME` file sets it; the old
+https://kshime3.github.io/Illini-Grades/ link redirects there). DNS at Porkbun: four A records to GitHub
+(185.199.108-111.153) and `www` CNAME to kshime3.github.io. Renews yearly (~$4.63).
 
 To publish: commit on `main` and `git push origin main`. (If a session is assigned
 a different working branch, commit there too, but the site only changes when

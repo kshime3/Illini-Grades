@@ -227,7 +227,7 @@ ver = 100 + played if HYPE_ON else played
 
 # bump ?v= so messaging apps fetch the new picture
 html = open("index.html").read()
-html = re.sub(r'(og:image" content="https://kshime3\.github\.io/Illini-Grades/img/og-card\.png)(\?v=\d+)?"',
+html = re.sub(r'(og:image" content="[^"]*/img/og-card\.png)(\?v=\d+)?"',
               lambda m: m.group(1) + "?v=%d\"" % ver, html)
 open("index.html", "w").write(html)
 print("card rebuilt%s: record %s, played %d, v=%d, top: %s" % (" (HYPE: " + HYPE_X["h"]["headline"] + ")" if HYPE_ON else "", rec, played, ver, ", ".join(f"{r['friend']} {r['total']}" for r in rows)))
