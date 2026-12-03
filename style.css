@@ -460,3 +460,5 @@ h2.past { margin-top: 24px; }
 
 /* ---------- tab bar pinned to the bottom of the screen ---------- */
 body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+footer .disclaimer { text-align: center; font-size: 11px; opacity: .75; margin-top: 4px; }
