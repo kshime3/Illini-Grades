@@ -1,6 +1,30 @@
 {
   "_readme": "ALL site data lives in this one file. See CLAUDE.md for how to add a game. Picks/answers are copied word-for-word from the Google Form.",
   "season": "2026-27",
+  "hype": {
+    "active": true,
+    "until": "2026-12-07T03:00:00Z",
+    "player": "David Mirkovic",
+    "headline": "MIRK IS BACK",
+    "masthead": "The Daily Grade",
+    "gameId": 9,
+    "tipoff": "2026-12-04T18:00:00-06:00",
+    "dek": "The big man is cleared, the United Center is booked, and UConn just drew the short straw. Friday night, the comeback tour starts in Chicago.",
+    "venue": "United Center, Chicago",
+    "dateline": "CHAMPAIGN, Ill.",
+    "edition": "Comeback Edition",
+    "price": "Price: 1 beverage",
+    "photoCaption": "Rested, recovered and extremely back. Artist's impression.",
+    "badge": "RETURN",
+    "labels": {
+      "countdown": "{player} returns in",
+      "live": "He's back — live now",
+      "result": "{player}'s return:",
+      "noGrade": "He's back. Grade pending.",
+      "picks": "The picks",
+      "game": "The game"
+    }
+  },
   "friends": [
     "Shime",
     "Krazy",

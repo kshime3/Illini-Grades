@@ -372,3 +372,87 @@ h2.past { margin-top: 24px; }
   .tab-ink { transition: none; }
   .sb-val .flap.tick { animation: none; }
 }
+
+/* ---------- Hype package (data.json → hype; removed by app.js after hype.until) ---------- */
+.hype { max-width: 900px; margin: 0 auto; padding: 18px 16px 0; overflow-x: clip; perspective: 900px; }
+.paper {
+  --paper: #fbf3e3; --rule: #13294B;
+  position: relative; background: var(--paper); color: #1a1a1a;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.7), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(160,120,60,.12), transparent 50%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,.018) 0 1px, transparent 1px 3px);
+  border-radius: 4px; padding: 12px 14px 14px;
+  box-shadow: 0 1px 0 #e7dbc4, 0 3px 0 #efe4cf, 0 5px 0 #e2d4ba, 0 14px 26px rgba(11,26,51,.32);
+  font-family: Georgia, "Times New Roman", serif;
+  transform-origin: 50% 40%;
+  animation: paper-drop 1.15s cubic-bezier(.18,.9,.3,1.08) both, paper-thud .32s ease-out 1.42s;
+}
+.np-top { display: flex; justify-content: space-between; gap: 8px; font: 600 10px/1.2 Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #5a4a35; border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
+.np-top span:nth-child(2) { text-align: center; }
+.np-top span:last-child { text-align: right; }
+.np-mast { font-family: "Playfair Display", Georgia, "Times New Roman", serif; font-weight: 900; font-size: clamp(32px, 10.5vw, 64px); line-height: 1.05; text-align: center; color: var(--navy); padding: 6px 0 2px; letter-spacing: -.01em; }
+.np-dateline { border-top: 3px double var(--rule); border-bottom: 3px double var(--rule); text-align: center; font: italic 12px/1.3 Georgia, serif; padding: 4px 0; color: #3d3226; }
+.np-head { margin: 12px 0 6px; text-align: center; line-height: .92; }
+.np-head span {
+  display: inline-block; font-family: "Playfair Display", Georgia, "Times New Roman", serif; font-weight: 900;
+  font-size: clamp(44px, 14.2vw, 104px); letter-spacing: -.02em; color: #111;
+  text-shadow: 3px 3px 0 var(--orange);
+  animation: headline-stamp .5s cubic-bezier(.3,1.5,.5,1) 1.12s both;
+}
+.np-dek { margin: 4px 0 10px; font-style: italic; font-size: 15px; line-height: 1.35; text-align: center; color: #2b2b2b; padding: 0 4px 10px; border-bottom: 1px solid var(--rule); }
+.np-cols { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0; }
+.np-photo { margin: 0; padding-right: 12px; border-right: 1px solid var(--rule); }
+.np-photo svg { display: block; width: 100%; height: auto; border: 1px solid #1a1a1a; filter: contrast(1.05) saturate(.9); }
+.np-photo figcaption { font: italic 11px/1.3 Georgia, serif; color: #4a3f33; margin-top: 4px; }
+.np-col { padding-left: 12px; font-size: 13px; line-height: 1.35; min-width: 0; }
+.np-col h4 { margin: 0 0 3px; font: 800 10px/1 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--orange-deep); border-bottom: 1px solid #c9b99c; padding-bottom: 3px; }
+.np-game { margin: 0 0 10px; overflow-wrap: anywhere; }
+.np-final { display: inline-block; margin-top: 3px; padding: 1px 6px; color: #fff; font-family: Inter, system-ui, sans-serif; font-size: 12px; border-radius: 3px; }
+.np-final.W { background: var(--win); } .np-final.L { background: var(--loss); }
+.np-picks { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 8px; }
+.np-picks li { font-family: Inter, system-ui, sans-serif; font-size: 12px; padding: 1px 0; break-inside: avoid; }
+.np-picks b { font-weight: 800; }
+.np-picks b.ok { color: var(--win); } .np-picks b.no { color: var(--loss); text-decoration: line-through; }
+
+.hype-banner {
+  margin-top: 12px; background: var(--navy); color: #fff; border-radius: 12px; padding: 10px 14px;
+  border-left: 6px solid var(--orange); box-shadow: var(--shadow); text-align: center;
+  animation: banner-in .45s ease-out 1.55s both;
+}
+.hb-main { font-weight: 800; font-size: 15px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; }
+.hb-clock { font-family: "Bebas Neue", Impact, sans-serif; font-weight: 400; font-size: 26px; letter-spacing: 1px; color: var(--orange); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hb-sub { font-size: 12px; color: #c6d2e6; margin-top: 2px; }
+.live-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 0 0 rgba(255,59,59,.7); animation: live-pulse 1.4s infinite; }
+.ret-badge { display: inline-block; margin-left: 3px; padding: 1px 5px; border-radius: 4px; background: var(--navy); color: #fff; border: 1px solid var(--orange); font: 800 9px/1.4 Inter, system-ui, sans-serif; letter-spacing: .08em; vertical-align: middle; transform: rotate(-4deg); white-space: nowrap; }
+.mini-grades .mg .ret-badge { margin: 0 4px 0 0; }
+.grades-table td .ret-badge { margin-left: 4px; }
+
+@keyframes paper-drop {
+  0% { transform: translateY(-140px) rotate(-700deg) scale(.08); opacity: 0; }
+  12% { opacity: 1; }
+  78% { transform: translateY(6px) rotate(4deg) scale(1.03); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes paper-thud { 0% { transform: none; } 30% { transform: translateY(3px) scale(.992); } 60% { transform: translateY(-1px) rotate(-.4deg); } 100% { transform: none; } }
+@keyframes headline-stamp {
+  0% { transform: scale(2.6) rotate(-9deg); opacity: 0; filter: blur(3px); }
+  55% { opacity: 1; filter: none; }
+  80% { transform: scale(.96) rotate(1deg); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes banner-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes live-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,59,59,.7); } 70% { box-shadow: 0 0 0 10px rgba(255,59,59,0); } 100% { box-shadow: 0 0 0 0 rgba(255,59,59,0); } }
+@media (min-width: 640px) {
+  .paper { padding: 16px 22px 20px; }
+  .np-dek { font-size: 18px; }
+  .np-cols { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 370px) {
+  .np-top { font-size: 9px; }
+  .np-cols { grid-template-columns: 1fr 1fr; }
+  .np-photo { padding-right: 8px; } .np-col { padding-left: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper, .np-head span, .hype-banner, .live-dot { animation: none; }
+}

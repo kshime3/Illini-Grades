@@ -173,3 +173,11 @@ a new look needs the portrait set regenerated.
 `setupTabs()` in app.js: sliding orange tab highlight, zoom page change (~0.5s), cards cascade in, and swipe
 left/right on phones (ignored when the swipe starts inside a sideways-scrolling table). `flipBoard()` flips the
 scoreboard like a departures board on load. All motion is skipped when the device has reduced motion turned on.
+
+### Hype package (`hype` in data.json)
+A temporary takeover for a big moment (first used for David Mirkovic's return vs UConn, Dec 4 2026):
+a "The Daily Grade" newspaper front page plus a countdown banner above the tabs, a RETURN badge on that
+player's grade in `gameId`, and a newspaper-style link preview card from `tools/make_card.py`.
+Everything shows only while `active` is true and before `until`; it removes itself after that.
+Never use a real newspaper's name or branding for the masthead.
+After `until`, re-run `python3 tools/make_card.py` so the preview card goes back to normal.

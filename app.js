@@ -142,7 +142,7 @@
       return `<th class="gh">${esc(g.opponent.replace(/^neutral /, "vs "))}<span class="res ${o}">${o} ${g.result.illinois}-${g.result.opponent}</span></th>`;
     }).join("");
     const playerRows = av.players.filter((p) => games.some((g) => (g.result.grades || {})[p.player.name])).map((p) => `<tr><td><b>${esc(p.player.display)}</b> <small>#${p.player.number}</small></td>
-      <td>${letterChip(p.letter)}</td>${games.map((g) => `<td>${gradeChip((g.result.grades || {})[p.player.name])}</td>`).join("")}</tr>`).join("");
+      <td>${letterChip(p.letter)}</td>${games.map((g) => `<td>${gradeChip((g.result.grades || {})[p.player.name])}${retBadge(g, p.player.name)}</td>`).join("")}</tr>`).join("");
     const staffRows = av.staff.map((s, i) => `<tr class="staff${i === 0 ? " staff-first" : ""}"><td><b>${esc(s.label)}</b></td>
       <td>${letterChip(s.letter)}</td>${games.map((g) => `<td>${gradeChip(g.result[s.key])}</td>`).join("")}</tr>`).join("");
 
@@ -164,7 +164,7 @@
       const graded = data.roster.map((p) => ({ p, raw: (r.grades || {})[p.name], v: S.parseGrade((r.grades || {})[p.name]) }))
         .filter((x) => x.raw && !x.v.dnp);
       const best = graded.filter((x) => x.v.value != null).sort((a, b) => b.v.value - a.v.value)[0];
-      const mini = graded.map((x) => `<span class="mg">${esc(x.p.display)} ${gradeChip(x.raw, false, r.spotlight === x.p.name)}</span>`).join("");
+      const mini = graded.map((x) => `<span class="mg">${esc(x.p.display)} ${gradeChip(x.raw, false, r.spotlight === x.p.name)}${retBadge(g, x.p.name)}</span>`).join("");
       const pickLine = g.picks ? F.map((f) => `${fname(f)} <b class="${g.picks[f] === o ? "ok" : "no"}">${g.picks[f] === o ? "✓" : "✗"}</b>`).join(" · ") : "Postseason — no picks on the line";
       return `<article class="game-card">
         <div class="gc-head ${o}"><div><div class="opp">${o === "W" ? "🔥" : "🧊"} ${esc(g.round ? g.round + ": " : "")}${esc(g.opponent)}</div>
@@ -604,6 +604,116 @@
       </div>`).join("");
   }
 
+  // ---------- hype package (data.json → hype). Everything here switches itself off after hype.until ----------
+  let HYPE = null; // { h, game, player } while the hype window is open
+  function hypeInfo(data, now) {
+    const h = data.hype;
+    if (!h || !h.active) return null;
+    const until = Date.parse(h.until);
+    if (!isNaN(until) && now >= until) return null;
+    const game = S.allGames(data).find((g) => g.id === h.gameId);
+    if (!game) return null;
+    const player = data.roster.find((p) => p.name === h.player) || { name: h.player, display: h.player, number: "" };
+    return { h, game, player, until };
+  }
+  const isReturn = (g, name) => !!(HYPE && g.id === HYPE.h.gameId && name === HYPE.h.player);
+  const retBadge = (g, name) => (isReturn(g, name) ? `<span class="ret-badge">${esc(HYPE.h.badge || "")}</span>` : "");
+  function hypePhase(x, now) {
+    if (S.isPlayed(x.game)) return "final";
+    const tip = Date.parse(x.h.tipoff);
+    return !isNaN(tip) && now >= tip ? "live" : "before";
+  }
+  const fill = (s, x) => esc(String(s || "").replace(/\{player\}/g, x.player.display));
+  const pad2 = (n) => String(n).padStart(2, "0");
+  function countdownText(ms) {
+    const t = Math.max(0, Math.floor(ms / 1000));
+    const d = Math.floor(t / 86400), hh = Math.floor((t % 86400) / 3600), mm = Math.floor((t % 3600) / 60), ss = t % 60;
+    return `${d ? d + "d " : ""}${pad2(hh)}h ${pad2(mm)}m ${pad2(ss)}s`;
+  }
+  function tipText(x) {
+    const g = x.game;
+    let wd = "";
+    try { wd = new Date(Date.parse(x.h.tipoff)).toLocaleDateString("en-US", { weekday: "short", timeZone: "America/Chicago" }) + " "; } catch (e) { /* ignore */ }
+    return `${wd}${fmtDate(g.date)}${g.time ? " · " + esc(g.time) : ""}`;
+  }
+  function jerseySvg(x) {
+    const nm = esc(String(x.player.display).toUpperCase()), num = esc(x.player.number);
+    return `<svg viewBox="0 0 200 170" role="img" aria-label="${esc(x.player.display)} jersey graphic">
+      <defs><pattern id="hype-dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#13294B" opacity=".22"/></pattern>
+        <radialGradient id="hype-glow" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+      <rect width="200" height="170" fill="#efe3cc"/><rect width="200" height="170" fill="url(#hype-dots)"/>
+      <g stroke="#FF5F05" stroke-width="6" opacity=".9">${[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((a) => `<line x1="100" y1="88" x2="${100 + 160 * Math.cos(a * Math.PI / 180)}" y2="${88 + 160 * Math.sin(a * Math.PI / 180)}" opacity=".18"/>`).join("")}</g>
+      <circle cx="100" cy="88" r="70" fill="url(#hype-glow)"/>
+      <path d="M68 22 q32 26 64 0 l30 12 l10 40 l-22 8 l0 82 h-100 v-82 l-22 -8 l10 -40 z" fill="#FF5F05" stroke="#13294B" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M68 22 q32 26 64 0" fill="none" stroke="#13294B" stroke-width="9"/>
+      <text x="100" y="66" text-anchor="middle" font-family="Bebas Neue, Impact, Arial Narrow, sans-serif" font-size="17" letter-spacing="2" fill="#13294B">${nm}</text>
+      <text x="100" y="140" text-anchor="middle" font-family="Bebas Neue, Impact, Arial Narrow, sans-serif" font-size="78" fill="#fff" stroke="#13294B" stroke-width="3" paint-order="stroke">${num}</text>
+    </svg>`;
+  }
+  function hypeBannerHtml(x, now) {
+    const L = x.h.labels || {}, g = x.game;
+    const where = [`vs ${esc(g.opponent.replace(/^(at|neutral) /i, ""))}`, esc(x.h.venue || ""), esc(g.tv || "")].filter(Boolean).join(" · ");
+    const ph = hypePhase(x, now);
+    if (ph === "final") {
+      const raw = (g.result.grades || {})[x.h.player];
+      const has = raw != null && raw !== "";
+      return `<div class="hb-main">${has ? `${fill(L.result, x)} ${gradeChip(raw, true)}` : fill(L.noGrade, x)}</div>
+        <div class="hb-sub">${where} · ${S.outcome(g)} ${g.result.illinois}-${g.result.opponent}</div>`;
+    }
+    if (ph === "live") return `<div class="hb-main"><i class="live-dot" aria-hidden="true"></i>${fill(L.live, x)}</div><div class="hb-sub">${where}</div>`;
+    return `<div class="hb-main">${fill(L.countdown, x)} <b class="hb-clock">${countdownText(Date.parse(x.h.tipoff) - now)}</b></div>
+      <div class="hb-sub">${where} · ${tipText(x)}</div>`;
+  }
+  function renderHype(data) {
+    const now = Date.now();
+    HYPE = hypeInfo(data, now);
+    const old = document.getElementById("hype");
+    if (old) old.remove();
+    if (!HYPE) return;
+    const x = HYPE, h = x.h, g = x.game, L = h.labels || {};
+    let today = "";
+    try { today = new Date(now).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" }); } catch (e) { today = new Date(now).toDateString(); }
+    const o = S.outcome(g);
+    const picks = g.picks ? `<h4>${esc(L.picks || "")}</h4><ul class="np-picks">${data.friends.map((f) => `<li>${fname(f)} <b class="${o ? (g.picks[f] === o ? "ok" : "no") : ""}">${esc(g.picks[f])}</b></li>`).join("")}</ul>` : "";
+    const sec = document.createElement("section");
+    sec.id = "hype";
+    sec.className = "hype";
+    sec.setAttribute("aria-label", h.headline || "");
+    sec.innerHTML = `
+      <div class="paper">
+        <div class="np-top"><span>${esc(h.edition || "")}</span><span>${esc(data.season)} · No. ${esc(g.id)}</span><span>${esc(h.price || "")}</span></div>
+        <div class="np-mast">${esc(h.masthead || "")}</div>
+        <div class="np-dateline">${esc(h.dateline || "")}${h.dateline ? " — " : ""}${esc(today)}</div>
+        <h2 class="np-head"><span>${esc(h.headline || "")}</span></h2>
+        <p class="np-dek">${esc(h.dek || "")}</p>
+        <div class="np-cols">
+          <figure class="np-photo">${jerseySvg(x)}<figcaption>${esc(h.photoCaption || "")}</figcaption></figure>
+          <div class="np-col">
+            <h4>${esc(L.game || "")}</h4>
+            <p class="np-game"><b>vs ${esc(g.opponent.replace(/^(at|neutral) /i, ""))}</b><br>${esc(h.venue || "")}<br>${tipText(x)}${g.tv ? " · " + esc(g.tv) : ""}${o ? `<br><b class="np-final ${o}">${o} ${g.result.illinois}-${g.result.opponent}</b>` : ""}</p>
+            ${picks}
+          </div>
+        </div>
+      </div>
+      <div class="hype-banner" data-phase="${hypePhase(x, now)}">${hypeBannerHtml(x, now)}</div>`;
+    document.querySelector("header.hero").insertAdjacentElement("afterend", sec);
+    const banner = sec.querySelector(".hype-banner");
+    const timer = setInterval(() => {
+      const t = Date.now();
+      if (!hypeInfo(data, t)) { // window closed while the page was open: tidy everything away
+        clearInterval(timer);
+        HYPE = null;
+        sec.remove();
+        document.querySelectorAll(".ret-badge").forEach((b) => b.remove());
+        return;
+      }
+      const ph = hypePhase(x, t);
+      if (ph !== banner.dataset.phase) { banner.dataset.phase = ph; banner.innerHTML = hypeBannerHtml(x, t); return; }
+      const clock = banner.querySelector(".hb-clock");
+      if (clock) clock.textContent = countdownText(Date.parse(h.tipoff) - t);
+    }, 1000);
+  }
+
   // ---------- boot ----------
   fetch("data.json?v=" + Date.now())
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -612,6 +722,7 @@
       THEMES = data.friendThemes || {};
       const lb = S.leaderboard(data);
       const av = S.averages(data);
+      renderHype(data);
       renderScoreboard(data, lb);
       renderStandings(data, lb, av);
       renderPicks(data);
