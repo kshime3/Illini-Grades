@@ -173,6 +173,7 @@ a new look needs the portrait set regenerated.
 `setupTabs()` in app.js: sliding orange tab highlight, zoom page change (~0.5s), cards cascade in, and swipe
 left/right on phones (ignored when the swipe starts inside a sideways-scrolling table). `flipBoard()` flips the
 scoreboard like a departures board on load. All motion is skipped when the device has reduced motion turned on.
+The tab bar is pinned to the bottom of the screen (owner's request); switching tabs scrolls back to the top of `main`.
 
 ### Hype package (`hype` in data.json)
 A temporary takeover for a big moment (first used for David Mirkovic's return vs UConn, Dec 4 2026):

@@ -337,7 +337,7 @@
         swap();
         out.cancel();
         const nav = document.getElementById("tabs");
-        if (window.scrollY > nav.offsetTop) window.scrollTo({ top: nav.offsetTop });
+        { const mt = document.querySelector("main").offsetTop; if (window.scrollY > mt) window.scrollTo({ top: mt }); }
         next.style.transformOrigin = originFor(next);
         running.push(next.animate(
           [{ opacity: 0, transform: "scale(1.1)" }, { opacity: 1, transform: "none" }],
@@ -349,7 +349,7 @@
       if (id === current && !opts) return;
       show(id, opts);
       history.replaceState(null, "", "#" + id);
-      if (reduceMotion() || !main.animate) { if (window.scrollY > nav.offsetTop) window.scrollTo({ top: nav.offsetTop }); }
+      if (reduceMotion() || !main.animate) { { const mt = document.querySelector("main").offsetTop; if (window.scrollY > mt) window.scrollTo({ top: mt }); } }
     };
     buttons.forEach((b) => b.addEventListener("click", () => go(b.dataset.tab)));
     window.addEventListener("hashchange", () => show(location.hash.slice(1)));

@@ -86,9 +86,10 @@ h1 span { color: var(--orange); text-shadow: 3px 3px 0 #000; }
 
 /* ---------- Tabs ---------- */
 .tabs {
-  position: sticky; top: 0; z-index: 20;
-  display: flex; gap: 4px; padding: 8px max(8px, env(safe-area-inset-left));
-  background: var(--navy); box-shadow: 0 4px 12px rgba(0,0,0,.25);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: flex; gap: 4px;
+  padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background: var(--navy); box-shadow: 0 -4px 14px rgba(0,0,0,.3);
   overflow-x: auto; scrollbar-width: none;
 }
 .tabs::-webkit-scrollbar { display: none; }
@@ -456,3 +457,6 @@ h2.past { margin-top: 24px; }
 @media (prefers-reduced-motion: reduce) {
   .paper, .np-head span, .hype-banner, .live-dot { animation: none; }
 }
+
+/* ---------- tab bar pinned to the bottom of the screen ---------- */
+body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
