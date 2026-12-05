@@ -493,7 +493,35 @@
         "Ross": "L",
         "Don": "L"
       },
-      "result": null
+      "result": {
+        "illinois": 90,
+        "opponent": 68,
+        "grades": {
+          "David Mirkovic": "A+",
+          "Andrej Stojakovic": "A+",
+          "Lucas Morillo": "C",
+          "Stefan Vaaks": "S+",
+          "Zvonimir Ivisic": "C",
+          "Tomislav Ivisic": "C+",
+          "Jake Davis": "DNP",
+          "Zavier Zens": "C",
+          "Quentin Coleman": "S",
+          "Blake Fagbemi": "C",
+          "Lincoln Williams": "B",
+          "Quentin McCoy": "DNP",
+          "Landon Davis": "A",
+          "Jason Jakstys": "A+",
+          "Ethan Brown": "A-"
+        },
+        "coaches": "S+",
+        "crowd": "S-",
+        "opposingCoach": "Fuck you Dan",
+        "refs": "A-",
+        "beverages": "4",
+        "projection": "+1 on the last hand",
+        "notes": "",
+        "spotlight": "Stefan Vaaks"
+      }
     },
     {
       "id": 10,
