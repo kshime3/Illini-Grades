@@ -55,6 +55,9 @@ Notes:              ____
    Store values exactly as typed (emoji and jokes included). Leave out blanks. Skip DNPs
    the same way the other players are skipped. Put anything that doesn't fit into `notes`.
    Do not record arousal level.
+   Projection shorthand: "+1" means the previous game's projection with one more win and one fewer loss
+   (26-6 -> 27-5); "-1" is the reverse (26-6 -> 25-7). Store the resulting record. "No change" means copy
+   the previous projection. Ask if the previous projection isn't a plain W-L record.
 4. **Check.** Run `node tools/check.js`. It must end with `OK ✅`. Read any `warn:` lines and
    ask about anything that looks like a typo.
 5. **Rebuild the preview card.** Run `python3 tools/make_card.py`. It redraws `img/og-card.png` with the new record and points and bumps `?v=` in `index.html`.

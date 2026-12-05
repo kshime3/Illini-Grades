@@ -72,6 +72,12 @@ Example message:
 7. **Reply to the owner** with: the result, new Illinois record, the updated
    leaderboard (from `check.js` output), and the star of the night. Keep it short and fun.
 
+### Projection shorthand (owner's rule, from Dec 2026)
+The projection is a W-L record. If the owner writes **"+1"**, take the most recent game's projection and add one
+win / remove one loss (26-6 -> 27-5). **"-1"** does the opposite (26-6 -> 25-7). "+2"/"-2" work the same way.
+Always store the resulting record (e.g. "27-5"), not the "+1". If the owner writes "no change" (or similar),
+store the previous projection unchanged. If the latest projection isn't a plain W-L record, ask.
+
 ### Tip times
 Each game has a `time` in **Central time** (e.g. `"7:30 PM CT"`, or `null` if TBD),
 shown in the "Still to play" list. If the owner mentions a time change, update it.
