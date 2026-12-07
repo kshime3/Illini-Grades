@@ -2,7 +2,7 @@
   "_readme": "ALL site data lives in this one file. See CLAUDE.md for how to add a game. Picks/answers are copied word-for-word from the Google Form.",
   "season": "2026-27",
   "hype": {
-    "active": true,
+    "active": false,
     "until": "2026-12-07T03:00:00Z",
     "player": "David Mirkovic",
     "headline": "MIRK IS BACK",
