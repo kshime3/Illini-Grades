@@ -45,6 +45,11 @@ Projection:         ____
 Notes:              ____
 ```
 
+## If the owner says "saved" (Game Card form)
+Read the newest entry from the Game Card form: ArtifactData `list`, url https://claude.ai/artifact/Qs1n2BtGJUBDozhPJWmHjz,
+collection `submissions`. Use it as the filled-in form below. After publishing, refresh the form's `config/state`
+(see CLAUDE.md, "Game Card form").
+
 ## If the owner pastes a filled-in form
 1. **Find the game.** Match `GAME:` to the next unplayed entry in `data.json` → `games`
    (match by opponent; the date helps). If it's a postseason game, add it to `postseason`.
