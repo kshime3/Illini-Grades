@@ -622,7 +622,35 @@
         "Ross": "W",
         "Don": "W"
       },
-      "result": null
+      "result": {
+        "illinois": 103,
+        "opponent": 91,
+        "grades": {
+          "Andrej Stojakovic": "S+",
+          "Blake Fagbemi": "DNP",
+          "David Mirkovic": "C+",
+          "Ethan Brown": "C",
+          "Jake Davis": "DNP",
+          "Jason Jakstys": "DNP",
+          "Landon Davis": "DNP",
+          "Lincoln Williams": "A",
+          "Lucas Morillo": "DNP",
+          "Quentin Coleman": "B+",
+          "Quentin McCoy": "DNP",
+          "Stefan Vaaks": "B",
+          "Tomislav Ivisic": "C-",
+          "Zavier Zens": "C+",
+          "Zvonimir Ivisic": "A-"
+        },
+        "coaches": "B",
+        "crowd": "B",
+        "opposingCoach": "A+",
+        "refs": "B",
+        "beverages": "7",
+        "projection": "27-5",
+        "notes": "",
+        "spotlight": "Andrej Stojakovic"
+      }
     },
     {
       "id": 13,
