@@ -665,7 +665,33 @@
         "Ross": "W",
         "Don": "W"
       },
-      "result": null
+      "result": {
+        "illinois": 99,
+        "opponent": 76,
+        "grades": {
+          "David Mirkovic": "D+",
+          "Lincoln Williams": "A-",
+          "Andrej Stojakovic": "B+",
+          "Quentin McCoy": "DNP",
+          "Stefan Vaaks": "S-",
+          "Blake Fagbemi": "C",
+          "Quentin Coleman": "A",
+          "Tomislav Ivisic": "A",
+          "Jake Davis": "DNP",
+          "Zavier Zens": "C+",
+          "Lucas Morillo": "D+",
+          "Landon Davis": "C",
+          "Jason Jakstys": "C",
+          "Ethan Brown": "A-",
+          "Zvonimir Ivisic": "A"
+        },
+        "coaches": "C+",
+        "crowd": "C",
+        "opposingCoach": "B+",
+        "refs": "F",
+        "notes": "Celebrity judge: Krazy · Tendies: 0 · Judge's remarks: Rusty",
+        "spotlight": "Stefan Vaaks"
+      }
     },
     {
       "id": 14,
@@ -2938,7 +2964,7 @@
     }
   ],
   "easterEgg": {
-    "active": true,
+    "active": false,
     "judge": "Krazy",
     "gameId": 13
   }
