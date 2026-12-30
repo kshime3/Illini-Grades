@@ -475,3 +475,5 @@ footer .disclaimer { text-align: center; font-size: 11px; opacity: .75; margin-t
 }
 @keyframes eggWiggle { 30% { transform: rotate(-7deg) scale(1.05); } 70% { transform: rotate(6deg) scale(1.05); } }
 @keyframes eggPop { 40% { transform: scale(1.25) rotate(-8deg); filter: brightness(1.4) drop-shadow(0 0 18px #ffd24a); } 100% { transform: scale(.2) rotate(30deg); opacity: 0; } }
+
+.last-updated { text-align: center; color: var(--muted); font-size: 12px; margin: 18px 0 4px; }

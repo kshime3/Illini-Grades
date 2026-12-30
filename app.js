@@ -733,9 +733,18 @@
     }, 1000);
   }
 
+  // ---------- last updated (from the server's Last-Modified date on data.json) ----------
+  let LAST_MOD = null;
+  function lastUpdatedHtml() {
+    const t = LAST_MOD ? new Date(LAST_MOD) : null;
+    if (!t || isNaN(t)) return "";
+    const when = t.toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    return `<p class="last-updated">Last updated ${esc(when)} CT</p>`;
+  }
+
   // ---------- boot ----------
   fetch("data.json?v=" + Date.now())
-    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((r) => { if (!r.ok) throw new Error(r.status); LAST_MOD = r.headers.get("Last-Modified"); return r.json(); })
     .then((data) => {
       $("#season").textContent = data.season;
       THEMES = data.friendThemes || {};
@@ -749,6 +758,7 @@
       $("#tab-grades").insertAdjacentHTML("beforeend", historyHtml(data));
       renderLog(data);
       renderQuestions(data, lb);
+      $("#tab-standings").insertAdjacentHTML("beforeend", lastUpdatedHtml());
       setupTabs();
     })
     .catch((e) => {
