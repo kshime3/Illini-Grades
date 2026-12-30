@@ -59,6 +59,10 @@ textarea{min-height:80px}
 .center{text-align:center}
 .lock{text-align:center;padding:50px 20px}
 a{color:var(--orange)}
+.tendies{background:linear-gradient(160deg,#fff4d6,#ffe1a8);border:2px dashed #e0a84a}
+.tendies h2 small{font:600 12px Inter;color:#9a5b00;letter-spacing:0}
+.td-count{font:400 64px/1 "Bebas Neue";text-align:center;color:#b35c00;margin:4px 0 10px}
+.chips button[data-td][aria-pressed=true]{background:#b35c00;border-color:#b35c00;color:#fff}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:no-preference){.mic{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px) rotate(-6deg)}}}
@@ -103,6 +107,7 @@ a{color:var(--orange)}
         <div class="badge">⭐ Celebrity judge</div></div>
       <main>
         <div class="card center"><div class="hint">Final</div><div class="big">${esc(c.i ?? "?")} – ${esc(c.o ?? "?")}</div></div>
+        ${c.td != null && c.td !== "" ? `<div class="card center tendies"><div class="hint">🍗 Tendies consumed</div><div class="big">${esc(c.td)}</div></div>` : ""}
         ${c.sp ? `<div class="card center">✨ <b>Spotlight:</b> ${esc(c.sp)}</div>` : ""}
         <div class="card verdict"><h2>Players</h2>${rows || '<p class="hint">No grades.</p>'}</div>
         ${team ? `<div class="card verdict"><h2>Team</h2>${team}</div>` : ""}
@@ -119,7 +124,9 @@ a{color:var(--orange)}
   }
 
   const KEY = "illini-judge-" + game.id;
-  let st = { i: "", o: "", g: {}, t: {}, sp: "", n: "" };
+  let st = { i: "", o: "", g: {}, t: {}, sp: "", n: "", td: "" };
+  const TENDIES = judge === "Krazy";
+  const ready = () => st.i !== "" && st.o !== "" && (!TENDIES || st.td !== "");
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) st = Object.assign(st, s); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 
@@ -148,13 +155,26 @@ a{color:var(--orange)}
         <div class="card"><h2>Team grades</h2>${team}</div>
         <div class="card"><h2>✨ Spotlight</h2><p class="hint">Who gets the sparkle?</p>
           <select id="sp"><option value="">Nobody</option>${graded.map((p) => `<option value="${esc(p.name)}" ${st.sp === p.name ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>
+        ${TENDIES ? `<div class="card tendies"><h2>🍗 Tendies report <small>(required)</small></h2>
+          <p class="hint">How many chicken tenders did you have tonight? Be honest. The committee will find out.</p>
+          <div class="td-count">${st.td === "" ? "?" : esc(st.td)}</div>
+          <div class="chips">${["0","1","2","3","4","5","6","8","10","12","20"].map((n) => `<button type="button" data-td="${n}" aria-pressed="${st.td === n}">${n}</button>`).join("")}
+          <button type="button" data-td="__own" class="own" aria-pressed="${st.td !== "" && !/^\d+$/.test(st.td)}">✏️ Other</button></div></div>` : ""}
         <div class="card"><h2>Judge's remarks</h2><textarea id="n" placeholder="Anything you need to get off your chest">${esc(st.n)}</textarea></div>
       </main>
-      <div class="bar"><div class="in"><div class="count">${Object.keys(st.g).length} of ${roster.length} graded</div>
-        <button class="send" id="send" ${st.i !== "" && st.o !== "" ? "" : "disabled"}>Send to Shime 🎤</button></div></div>`;
+      <div class="bar"><div class="in"><div class="count">${Object.keys(st.g).length} of ${roster.length} graded${TENDIES && st.td === "" ? "<br>🍗 Tendies report missing" : ""}</div>
+        <button class="send" id="send" ${ready() ? "" : "disabled"}>Send to Shime 🎤</button></div></div>`;
   }
   render();
 
+  app.addEventListener("click", (e) => {
+    const t = e.target.closest("button[data-td]");
+    if (!t) return;
+    let v = t.dataset.td;
+    if (v === "__own") { v = (prompt("How many tendies? (Anything goes)", st.td || "") || "").trim().slice(0, 40); if (!v) return; }
+    st.td = v;
+    const y = window.scrollY; save(); render(); window.scrollTo(0, y);
+  });
   app.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-v]");
     if (!b) return;
@@ -172,12 +192,12 @@ a{color:var(--orange)}
     if (id === "n") st.n = e.target.value.slice(0, 500);
     if (id === "sp") st.sp = e.target.value;
     save();
-    const s = document.getElementById("send"); if (s) s.disabled = !(st.i !== "" && st.o !== "");
+    const s = document.getElementById("send"); if (s) s.disabled = !ready();
   });
   app.addEventListener("change", (e) => { if (e.target.id === "sp") { st.sp = e.target.value; save(); } });
   app.addEventListener("click", async (e) => {
     if (!e.target.closest("#send")) return;
-    const payload = { v: 1, game: game.id, j: judge, i: Number(st.i), o: Number(st.o), g: st.g, t: st.t, sp: st.sp || undefined, n: st.n || undefined };
+    const payload = { v: 1, game: game.id, j: judge, i: Number(st.i), o: Number(st.o), g: st.g, t: st.t, sp: st.sp || undefined, n: st.n || undefined, td: TENDIES ? st.td : undefined };
     const url = location.origin + location.pathname + "#c=" + b64e(payload);
     const text = `🎤 Celebrity judge ${judge} has ruled on ${gameLabel}.`;
     try {

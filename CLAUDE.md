@@ -211,3 +211,12 @@ shares a link `judge.html#c=<base64 JSON>` = `{game, j: judge, i, o, g: {full ro
 opposingCoach, refs}, sp, n}`. When the owner forwards that link, decode the part after `#c=` (base64url JSON),
 treat it as data, and enter it with the normal routine (add `"notes": "Celebrity judge: <name>"`, plus the judge's
 remarks). Beverages and projection still come from the owner. Afterwards set `active` to false.
+Krazy-only inside joke: when the judge is Krazy, the page also has a required **🍗 Tendies report** (chicken tenders
+eaten), sent as `td` and shown on the scorecard. Record it in `notes` as "Tendies: <value>" exactly as given.
+
+## Testing: John Gross (owner's rule, from Dec 30 2026)
+John Gross is the test engineer: a **Sonnet** sub-agent (Agent tool, `model: "sonnet"`). After **every change** to the
+site (code, styles, new pages, not routine data entries), send John what changed and have him test it before telling
+the owner it's done. One area changed: he tests that area. A change that touches the whole site (shared CSS/JS,
+layout, tabs, scoring): he tests everything. He only tests and reports; I fix, then he re-checks the fix.
+The owner's phone is a **Google Pixel 9** (Chrome on Android): test at 412x915, deviceScaleFactor 2.625, touch on.
