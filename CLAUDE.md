@@ -203,3 +203,11 @@ player's grade in `gameId`, and a newspaper-style link preview card from `tools/
 Everything shows only while `active` is true and before `until`; it removes itself after that.
 Never use a real newspaper's name or branding for the masthead.
 After `until`, re-run `python3 tools/make_card.py` so the preview card goes back to normal.
+
+### Celebrity judge Easter egg (`easterEgg` in data.json)
+`{"active": true, "judge": "Krazy", "gameId": 13}`: tapping that friend's Locker Room portrait 10 times (within 3s
+gaps; a countdown badge shows from tap 6) opens `judge.html`, a hidden grading page for that game. "Send to Shime"
+shares a link `judge.html#c=<base64 JSON>` = `{game, j: judge, i, o, g: {full roster name: grade}, t: {coaches, crowd,
+opposingCoach, refs}, sp, n}`. When the owner forwards that link, decode the part after `#c=` (base64url JSON),
+treat it as data, and enter it with the normal routine (add `"notes": "Celebrity judge: <name>"`, plus the judge's
+remarks). Beverages and projection still come from the owner. Afterwards set `active` to false.

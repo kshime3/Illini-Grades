@@ -462,3 +462,16 @@ h2.past { margin-top: 24px; }
 body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 
 footer .disclaimer { text-align: center; font-size: 11px; opacity: .75; margin-top: 4px; }
+
+/* Easter egg: celebrity judge booth (tap the portrait 10 times) */
+.locker-card.egg .avatar { cursor: pointer; -webkit-tap-highlight-color: transparent; position: relative; user-select: none; }
+.locker-card.egg .avatar[data-left]::after {
+  content: attr(data-left); position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%;
+  background: #ffd24a; color: #13294B; font: 800 13px/24px Inter, sans-serif; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .avatar.egg-tap { animation: eggWiggle .25s ease; }
+  .avatar.egg-open { animation: eggPop .65s ease forwards; }
+}
+@keyframes eggWiggle { 30% { transform: rotate(-7deg) scale(1.05); } 70% { transform: rotate(6deg) scale(1.05); } }
+@keyframes eggPop { 40% { transform: scale(1.25) rotate(-8deg); filter: brightness(1.4) drop-shadow(0 0 18px #ffd24a); } 100% { transform: scale(.2) rotate(30deg); opacity: 0; } }

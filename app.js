@@ -507,7 +507,9 @@
       const cur = L ? ms[L - 1] : null;
       const next = ms[L];
       const leader = leaderNames(lb).includes(f) && lb.gamesPlayed > 0;
-      return `<div class="locker-card">${avatar(data, f, 110)}
+      const egg = data.easterEgg || {};
+      const eggOn = egg.active && egg.judge === f && data.games.some((g) => g.id === egg.gameId && !S.isPlayed(g));
+      return `<div class="locker-card${eggOn ? " egg" : ""}">${avatar(data, f, 110)}
         <div class="locker-name">${esc(f)}${badge(f)}</div>
         <div class="locker-credits"><b>${row.total}</b> pts</div>
         <div class="locker-sub">${cur ? esc(cur.name) + " · " + esc(cur.look) : "Base look"}</div>
@@ -521,6 +523,23 @@
       <details><summary>Milestone ladder</summary><ul class="shop-list">${ladder}</ul></details>
     </div>`;
   }
+
+  // Easter egg: tap the judge's portrait 10 times to open the celebrity judge booth.
+  let eggTaps = 0, eggTimer = null;
+  document.addEventListener("click", (e) => {
+    const av = e.target.closest(".locker-card.egg .avatar");
+    if (!av) return;
+    eggTaps++;
+    clearTimeout(eggTimer);
+    eggTimer = setTimeout(() => { eggTaps = 0; }, 3000);
+    av.classList.remove("egg-tap"); void av.offsetWidth; av.classList.add("egg-tap");
+    if (eggTaps >= 6 && eggTaps < 10) av.dataset.left = 10 - eggTaps;
+    if (eggTaps >= 10) {
+      eggTaps = 0; delete av.dataset.left;
+      av.classList.add("egg-open");
+      setTimeout(() => { location.href = "judge.html"; }, 650);
+    }
+  });
 
   // ---------- watermelon corner (meme) ----------
   function melonSvg(frac) {
