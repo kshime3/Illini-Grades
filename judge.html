@@ -60,9 +60,6 @@ textarea{min-height:80px}
 .td-count.wordy,.big.wordy{font-size:30px;line-height:1.15}
 .vrow{gap:10px}
 .vrow span:first-child{flex-shrink:0}
-.done{text-align:center;padding:10px 0}
-.done .big{font-size:40px}
-.ghost{font:600 15px Inter;background:#fff;border:2px solid #d8deea;color:var(--navy);border-radius:12px;padding:10px 16px;margin-top:8px;cursor:pointer}
 .center{text-align:center}
 .lock{text-align:center;padding:50px 20px}
 a{color:var(--orange)}
@@ -88,15 +85,6 @@ a{color:var(--orange)}
   const toast = (t) => { const el = document.getElementById("toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2200); };
   const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
   const b64d = (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));
-
-  // Push notification to Shime's phone through the free ntfy app (topic set in data.json).
-  async function notify(topic, title, message, click) {
-    if (!topic) throw new Error("no topic");
-    const q = new URLSearchParams({ title, tags: "microphone", priority: "high" });
-    if (click) q.set("click", click);
-    const r = await fetch("https://ntfy.sh/" + encodeURIComponent(topic) + "?" + q.toString(), { method: "POST", body: message, signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined });
-    if (!r.ok) throw new Error("ntfy " + r.status);
-  }
 
   let data;
   try { data = await (await fetch("data.json?t=" + Date.now())).json(); } catch (e) { app.innerHTML = '<div class="lock">Couldn\'t load. Try again.</div>'; return; }
@@ -131,20 +119,6 @@ a{color:var(--orange)}
         ${c.n ? `<div class="card"><h2>Judge's remarks</h2><p>${esc(c.n)}</p></div>` : ""}
         <p class="hint center">Shime: forward this link to Claude to make it official.</p>
       </main>`;
-    return;
-  }
-
-  // ---- Test mode for Shime: illinigrades.top/judge.html?test ----
-  if (/[?&]test\b/.test(location.search)) {
-    app.innerHTML = `<div class="stage"><div class="mic">🔔</div><div class="kicker">Notification test</div><h1>Buzz <span>test</span></h1>
-      <div class="sub">Topic: ${esc(egg.notify || "not set")}</div></div>
-      <main><div class="card center"><p>Tap the button. Your phone should buzz within a few seconds.</p>
-      <button class="send" id="buzz">Send test 🔔</button><p class="hint" id="res"></p></div></main>`;
-    document.getElementById("buzz").onclick = async () => {
-      const res = document.getElementById("res");
-      try { await notify(egg.notify, "🎤 Illini Grades test", "If you can read this, the judge's booth can reach you. 🍗", location.origin + "/"); res.textContent = "Sent ✅ Check your phone."; }
-      catch (e) { res.textContent = "Didn't go through (" + e.message + "). Tell Claude."; }
-    };
     return;
   }
 
@@ -227,42 +201,15 @@ a{color:var(--orange)}
   });
   app.addEventListener("change", (e) => { if (e.target.id === "sp") { st.sp = e.target.value; save(); } });
   app.addEventListener("click", async (e) => {
-    const sendBtn = e.target.closest("#send"), again = e.target.closest("#textit");
-    if (!sendBtn && !again) return;
+    if (!e.target.closest("#send")) return;
     const payload = { v: 1, game: game.id, j: judge, i: Number(st.i), o: Number(st.o), g: st.g, t: st.t, sp: st.sp || undefined, n: st.n || undefined, td: TENDIES ? st.td : undefined };
     const url = location.origin + location.pathname + "#c=" + b64e(payload);
     const text = `🎤 Celebrity judge ${judge} has ruled on ${gameLabel}.`;
-    const shareIt = async () => {
-      try {
-        if (navigator.share) { await navigator.share({ title: "Judge's scorecard", text, url }); toast("Sent! The judge has spoken."); return; }
-      } catch (err) { if (err && err.name === "AbortError") return; }
-      try { await navigator.clipboard.writeText(text + " " + url); toast("Link copied. Text it to Shime."); }
-      catch (err) { location.href = "sms:?&body=" + encodeURIComponent(text + " " + url); }
-    };
-    if (again) return shareIt();
-    // Build the notification text: the whole scorecard, readable at a glance.
-    const disp = (n) => (roster.find((p) => p.name === n) || { display: n }).display;
-    const lines = [`Illinois ${st.i} – ${game.opponent} ${st.o}`];
-    if (TENDIES) lines.push(`🍗 Tendies: ${st.td}`);
-    if (st.sp) lines.push(`✨ Spotlight: ${disp(st.sp)}`);
-    const pl = roster.filter((p) => st.g[p.name]).map((p) => `${p.display} ${st.g[p.name]}`);
-    if (pl.length) lines.push("", "PLAYERS", ...pl);
-    const tm = TEAM.filter(([k]) => st.t[k]).map(([k, l]) => `${l} ${st.t[k]}`);
-    if (tm.length) lines.push("", "TEAM", ...tm);
-    if (st.n) lines.push("", "Remarks: " + st.n);
-    sendBtn.disabled = true; sendBtn.textContent = "Sending…";
     try {
-      await notify(egg.notify, `🎤 ${judge}'s verdict: ${gameLabel}`, lines.join("\n"), url);
-      app.innerHTML = `<div class="stage"><div class="mic">📲</div><div class="kicker">Delivered</div>
-        <h1>Shime's phone <span>just buzzed</span></h1><div class="sub">The judge has spoken.</div></div>
-        <main><div class="card done"><p>Your scorecard is on its way. You can close this page.</p>
-        <button class="ghost" id="textit">Also text it to him</button></div></main>`;
-      window.scrollTo(0, 0);
-    } catch (err) {
-      sendBtn.disabled = false; sendBtn.textContent = "Send to Shime 🎤";
-      toast("Couldn't buzz Shime, so text it instead.");
-      shareIt();
-    }
+      if (navigator.share) { await navigator.share({ title: "Judge's scorecard", text, url }); toast("Sent! The judge has spoken."); return; }
+    } catch (err) { if (err && err.name === "AbortError") return; }
+    try { await navigator.clipboard.writeText(text + " " + url); toast("Link copied. Text it to Shime."); }
+    catch (err) { location.href = "sms:?&body=" + encodeURIComponent(text + " " + url); }
   });
 })();
 </script>
