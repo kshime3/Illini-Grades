@@ -171,7 +171,7 @@
           <div class="date">${siteIcon(g.site)} ${fmtDate(g.date)}${g.tv ? " · " + esc(g.tv) : ""}</div></div>
           <div class="gc-score">${r.illinois}-${r.opponent}<small>${o === "W" ? "WIN" : "LOSS"}</small></div></div>
         <div class="gc-body">
-          ${r.spotlight ? `<div class="spot-banner">✨ Spotlight: <b>${esc(r.spotlight)}</b> · ${esc(r.notes || "")}</div>` : ""}
+          ${r.spotlight ? `<div class="spot-banner">✨ Spotlight: <b>${esc(r.spotlight)}</b>${r.notes ? " · " + esc(r.notes) : ""}</div>` : ""}
           <div class="vibes">
             <div class="vibe"><div class="lbl">🍺 Beverages</div><div class="val">${beverages(r.beverages)}</div></div>
             <div class="vibe"><div class="lbl">📈 Projection</div><div class="val">${esc(r.projection || "—")}</div></div>
@@ -529,16 +529,26 @@
   document.addEventListener("click", (e) => {
     const av = e.target.closest(".locker-card.egg .avatar");
     if (!av) return;
+    const card = av.closest(".locker-card");
     eggTaps++;
     clearTimeout(eggTimer);
-    eggTimer = setTimeout(() => { eggTaps = 0; }, 3000);
+    eggTimer = setTimeout(() => { eggTaps = 0; delete card.dataset.left; }, 3000);
     av.classList.remove("egg-tap"); void av.offsetWidth; av.classList.add("egg-tap");
-    if (eggTaps >= 6 && eggTaps < 10) av.dataset.left = 10 - eggTaps;
+    if (eggTaps >= 6 && eggTaps < 10) card.dataset.left = 10 - eggTaps;
     if (eggTaps >= 10) {
-      eggTaps = 0; delete av.dataset.left;
+      eggTaps = 0; delete card.dataset.left;
       av.classList.add("egg-open");
       setTimeout(() => { location.href = "judge.html"; }, 650);
     }
+  });
+
+  // Coming Back from the judge page (phone back/forward cache): put the portrait back.
+  window.addEventListener("pageshow", () => {
+    eggTaps = 0;
+    document.querySelectorAll(".locker-card.egg").forEach((c) => {
+      delete c.dataset.left;
+      const a = c.querySelector(".avatar"); if (a) a.classList.remove("egg-open", "egg-tap");
+    });
   });
 
   // ---------- watermelon corner (meme) ----------

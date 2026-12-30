@@ -213,6 +213,12 @@ treat it as data, and enter it with the normal routine (add `"notes": "Celebrity
 remarks). Beverages and projection still come from the owner. Afterwards set `active` to false.
 Krazy-only inside joke: when the judge is Krazy, the page also has a required **🍗 Tendies report** (chicken tenders
 eaten), sent as `td` and shown on the scorecard. Record it in `notes` as "Tendies: <value>" exactly as given.
+**Delivery (owner's choice, Dec 30 2026):** "Send to Shime" pushes the whole scorecard as a phone notification through
+the free **ntfy** app (ntfy.sh, no account). Topic is `easterEgg.notify` in data.json; the owner subscribes to it in
+the ntfy app. Tapping the notification opens the `#c=` scorecard. If ntfy fails it falls back to the share sheet, and
+the done screen offers "Also text it". The owner screenshots the notification and sends it to Claude.
+Test page for the owner: https://illinigrades.top/judge.html?test sends a test buzz. (ntfy.sh blocks/limits this cloud
+sandbox's shared IP, so live delivery can't be tested from here; phones are fine.)
 
 ## Testing: John Gross (owner's rule, from Dec 30 2026)
 John Gross is the test engineer: a **Sonnet** sub-agent (Agent tool, `model: "sonnet"`). After **every change** to the

@@ -2940,6 +2940,7 @@
   "easterEgg": {
     "active": true,
     "judge": "Krazy",
-    "gameId": 13
+    "gameId": 13,
+    "notify": "illini-judge-1b0c1e9e2bd926e1"
   }
 }

@@ -464,10 +464,14 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
 footer .disclaimer { text-align: center; font-size: 11px; opacity: .75; margin-top: 4px; }
 
 /* Easter egg: celebrity judge booth (tap the portrait 10 times) */
-.locker-card.egg .avatar { cursor: pointer; -webkit-tap-highlight-color: transparent; position: relative; user-select: none; }
-.locker-card.egg .avatar[data-left]::after {
-  content: attr(data-left); position: absolute; top: -6px; right: -6px; width: 24px; height: 24px; border-radius: 50%;
-  background: #ffd24a; color: #13294B; font: 800 13px/24px Inter, sans-serif; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+.locker-card.egg { position: relative; }
+.locker-card.egg .avatar { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.locker-card.egg[data-left]::after {
+  content: attr(data-left); position: absolute; top: 67px; left: 50%; transform: translate(-50%, -50%);
+  width: 56px; height: 56px; border-radius: 50%; pointer-events: none; z-index: 2;
+  background: #13294B; color: #ffd24a; border: 3px solid #fff;
+  font: 400 36px/50px "Bebas Neue", Impact, sans-serif; text-align: center;
+  box-shadow: 0 0 0 4px rgba(255, 210, 74, .55), 0 6px 16px rgba(0, 0, 0, .35);
 }
 @media (prefers-reduced-motion: no-preference) {
   .avatar.egg-tap { animation: eggWiggle .25s ease; }
