@@ -9,16 +9,16 @@
   --wood-2: #e9c48f;
   --ink: #13294B;
   --muted: #5b6b85;
-  --win: #1f9d55;
+  --win: #177a43;
   --loss: #d64545;
   --card: #ffffff;
   --radius: 16px;
   --shadow: 0 6px 18px rgba(11, 26, 51, .14);
   --g-S: linear-gradient(135deg, #ffd700, #ff9a00 60%, #ff5f05);
-  --g-A: #1f9d55;
+  --g-A: #177a43;
   --g-B: #2f80c8;
   --g-C: #d9a400;
-  --g-D: #e8771f;
+  --g-D: #b95608;
   --g-F: #d64545;
 }
 
@@ -162,7 +162,7 @@ td.game { text-align: left; white-space: normal; min-width: 104px; }
 @media (max-width: 420px) {
   th, td { padding: 7px 2px; }
   thead th { font-size: 11px; }
-  .result-pill { font-size: 10px; padding: 3px 5px; }
+  .result-pill { font-size: 11px; padding: 3px 5px; }
   .pick { width: 25px; height: 25px; font-size: 12px; }
   td.game { min-width: 86px; }
   td.game .opp { font-size: 12px; }
@@ -196,7 +196,7 @@ tfoot td { font-weight: 800; background: #fff1e6; }
 .g.C { background: var(--g-C); color: #2b2100; }
 .g.D { background: var(--g-D); }
 .g.F { background: var(--g-F); }
-.g.dnp { background: transparent; color: #a8b2c3; font-weight: 600; font-size: 11px; }
+.g.dnp { background: transparent; color: #6b778c; font-weight: 600; font-size: 11px; }
 .g.joke { background: #ede7ff; color: #5b3fb3; font-weight: 600; font-size: 11px; white-space: normal; max-width: 110px; }
 .g.big { font-size: 22px; min-width: 56px; padding: 6px 10px; border-radius: 12px; font-family: "Bebas Neue"; font-weight: 400; letter-spacing: 1px; }
 
@@ -228,7 +228,7 @@ tfoot td { font-weight: 800; background: #fff1e6; }
 .gc-body { padding: 14px 16px; display: grid; gap: 12px; }
 .vibes { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
 .vibe { background: #f4f6fa; border-radius: 12px; padding: 10px; min-width: 0; }
-.vibe .lbl { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.vibe .lbl { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
 .vibe .val { font-weight: 700; margin-top: 4px; word-wrap: break-word; }
 .bev { font-size: 18px; letter-spacing: 1px; }
 .mini-grades { display: flex; flex-wrap: wrap; gap: 6px; }
