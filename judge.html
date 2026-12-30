@@ -116,7 +116,7 @@ a{color:var(--orange)}
         ${c.sp ? `<div class="card center">✨ <b>Spotlight:</b> ${esc(c.sp)}</div>` : ""}
         <div class="card verdict"><h2>Players</h2>${rows || '<p class="hint">No grades.</p>'}</div>
         ${team ? `<div class="card verdict"><h2>Team</h2>${team}</div>` : ""}
-        ${c.n ? `<div class="card"><h2>Judge's remarks</h2><p>${esc(c.n)}</p></div>` : ""}
+        ${c.n ? `<div class="card"><h2>Judge's remarks</h2><p style="white-space:pre-wrap">${esc(c.n)}</p></div>` : ""}
         <p class="hint center">Shime: forward this link to Claude to make it official.</p>
       </main>`;
     return;
