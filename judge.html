@@ -59,6 +59,7 @@ textarea{min-height:80px}
 .big,.td-count,.card p,.vrow .g,.who .pick,.vrow span{overflow-wrap:anywhere;min-width:0}
 .td-count.wordy,.big.wordy{font-size:30px;line-height:1.15}
 .vrow{gap:10px}
+.vrow span:first-child{flex-shrink:0}
 .done{text-align:center;padding:10px 0}
 .done .big{font-size:40px}
 .ghost{font:600 15px Inter;background:#fff;border:2px solid #d8deea;color:var(--navy);border-radius:12px;padding:10px 16px;margin-top:8px;cursor:pointer}
@@ -93,7 +94,7 @@ a{color:var(--orange)}
     if (!topic) throw new Error("no topic");
     const q = new URLSearchParams({ title, tags: "microphone", priority: "high" });
     if (click) q.set("click", click);
-    const r = await fetch("https://ntfy.sh/" + encodeURIComponent(topic) + "?" + q.toString(), { method: "POST", body: message });
+    const r = await fetch("https://ntfy.sh/" + encodeURIComponent(topic) + "?" + q.toString(), { method: "POST", body: message, signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined });
     if (!r.ok) throw new Error("ntfy " + r.status);
   }
 

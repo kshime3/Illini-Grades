@@ -196,7 +196,7 @@ tfoot td { font-weight: 800; background: #fff1e6; }
 .g.C { background: var(--g-C); color: #2b2100; }
 .g.D { background: var(--g-D); }
 .g.F { background: var(--g-F); }
-.g.dnp { background: transparent; color: #6b778c; font-weight: 600; font-size: 11px; }
+.g.dnp { background: transparent; color: #667287; font-weight: 600; font-size: 11px; }
 .g.joke { background: #ede7ff; color: #5b3fb3; font-weight: 600; font-size: 11px; white-space: normal; max-width: 110px; }
 .g.big { font-size: 22px; min-width: 56px; padding: 6px 10px; border-radius: 12px; font-family: "Bebas Neue"; font-weight: 400; letter-spacing: 1px; }
 
